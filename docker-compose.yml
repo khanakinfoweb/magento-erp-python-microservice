@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: ecommerce_postgres
+    environment:
+      POSTGRES_USER: magento_user
+      POSTGRES_PASSWORD: strong_db_password
+      POSTGRES_DB: ecommerce_sync
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    container_name: ecommerce_api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://magento_user:strong_db_password@db:5432/ecommerce_sync
+      SECRET_KEY: production-super-secret-jwt-key-change-me
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 60
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
